@@ -87,6 +87,9 @@ export function TargetingCard({
         segmentId: segment.id,
         surveyId: localSurvey.id,
       });
+      if (clonedSegmentResponse?.serverError || clonedSegmentResponse?.validationErrors) {
+        throw new Error(getFormattedErrorMessage(clonedSegmentResponse));
+      }
       if (clonedSegmentResponse?.data) {
         setSegment(clonedSegmentResponse.data);
       }
@@ -123,16 +126,25 @@ export function TargetingCard({
 
   const handleLoadNewSegment = async (surveyId: string, segmentId: string) => {
     const updatedSurvey = await loadNewSegmentAction({ surveyId: surveyId, segmentId });
+    if (updatedSurvey?.serverError || updatedSurvey?.validationErrors) {
+      throw new Error(getFormattedErrorMessage(updatedSurvey));
+    }
     return updatedSurvey?.data as TSurvey;
   };
 
   const handleSaveAsNewSegmentUpdate = async (segmentId: string, data: TSegmentUpdateInput) => {
     const updatedSegment = await updateSegmentAction({ segmentId, data });
+    if (updatedSegment?.serverError || updatedSegment?.validationErrors) {
+      throw new Error(getFormattedErrorMessage(updatedSegment));
+    }
     return updatedSegment?.data as TSegment;
   };
 
   const handleSaveAsNewSegmentCreate = async (data: TSegmentCreateInput) => {
     const createdSegment = await createSegmentAction(data);
+    if (createdSegment?.serverError || createdSegment?.validationErrors) {
+      throw new Error(getFormattedErrorMessage(createdSegment));
+    }
     return createdSegment?.data as TSegment;
   };
 
@@ -156,9 +168,12 @@ export function TargetingCard({
   const handleResetAllFilters = async () => {
     try {
       const segmentResponse = await resetSegmentFiltersAction({ surveyId: localSurvey.id });
+      if (segmentResponse?.serverError || segmentResponse?.validationErrors) {
+        throw new Error(getFormattedErrorMessage(segmentResponse));
+      }
       return segmentResponse?.data;
-    } catch (err) {
-      toast.error(t("workspace.segments.error_resetting_filters"));
+    } catch (err: any) {
+      toast.error(err.message ?? t("workspace.segments.error_resetting_filters"));
     }
   };
 
